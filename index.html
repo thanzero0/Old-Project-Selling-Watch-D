@@ -1,0 +1,1386 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChronoVerse - Luxury Timepieces</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+      :root {
+        --primary: #1a1a1a;
+        --secondary: #d4af37;
+        --light: #f5f5f5;
+        --gray: #e0e0e0;
+        --dark: #0d0d0d;
+        --transition: all 0.3s ease;
+        --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        --radius: 8px;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Helvetica Neue", Arial, sans-serif;
+      }
+
+      body {
+        background-color: var(--light);
+        color: var(--primary);
+        overflow-x: hidden;
+      }
+
+      /* Header Styles */
+      header {
+        background-color: rgba(26, 26, 26, 0.95);
+        position: fixed;
+        width: 100%;
+        top: 0;
+        z-index: 1000;
+        padding: 1rem 5%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: var(--transition);
+        backdrop-filter: blur(10px);
+        box-shadow: var(--shadow);
+      }
+
+      .logo {
+        color: var(--secondary);
+        font-size: 1.8rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-decoration: none;
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 2rem;
+      }
+
+      .nav-links a {
+        color: var(--light);
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 1rem;
+        transition: var(--transition);
+        position: relative;
+      }
+
+      .nav-links a::after {
+        content: "";
+        position: absolute;
+        bottom: -5px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: var(--secondary);
+        transition: var(--transition);
+      }
+
+      .nav-links a:hover::after {
+        width: 100%;
+      }
+
+      .header-icons {
+        display: flex;
+        gap: 1.5rem;
+        align-items: center;
+      }
+
+      .icon-btn {
+        background: none;
+        border: none;
+        color: var(--light);
+        font-size: 1.2rem;
+        cursor: pointer;
+        position: relative;
+        transition: var(--transition);
+      }
+
+      .icon-btn:hover {
+        color: var(--secondary);
+      }
+
+      .cart-count {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: var(--secondary);
+        color: var(--primary);
+        font-size: 0.7rem;
+        font-weight: bold;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      /* Hero Section */
+      .hero {
+        height: 100vh;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero-video {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: -1;
+      }
+
+      .hero-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: -1;
+      }
+
+      .hero-content {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        color: var(--light);
+        width: 100%;
+        padding: 0 5%;
+      }
+
+      .hero-title {
+        font-size: 4rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+      }
+
+      .hero-subtitle {
+        font-size: 1.5rem;
+        font-weight: 300;
+        margin-bottom: 2rem;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .btn {
+        display: inline-block;
+        padding: 12px 32px;
+        background: var(--secondary);
+        color: var(--primary);
+        font-weight: 600;
+        text-decoration: none;
+        border-radius: 50px;
+        transition: var(--transition);
+        border: 2px solid var(--secondary);
+        cursor: pointer;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 1rem;
+      }
+
+      .btn:hover {
+        background: transparent;
+        color: var(--secondary);
+      }
+
+      .btn-outline {
+        background: transparent;
+        color: var(--secondary);
+      }
+
+      .btn-outline:hover {
+        background: var(--secondary);
+        color: var(--primary);
+      }
+
+      /* Section Styles */
+      .section {
+        padding: 5rem 5%;
+      }
+
+      .section-title {
+        font-size: 2.5rem;
+        text-align: center;
+        margin-bottom: 3rem;
+        position: relative;
+      }
+
+      .section-title::after {
+        content: "";
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 3px;
+        background: var(--secondary);
+      }
+
+      /* Carousel Section */
+      .carousel-container {
+        position: relative;
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        height: 500px;
+        perspective: 1000px;
+      }
+
+      .carousel {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        transform-style: preserve-3d;
+        transition: transform 1s ease;
+      }
+
+      .carousel-item {
+        position: absolute;
+        width: 300px;
+        height: 400px;
+        left: 50%;
+        top: 50%;
+        margin-left: -150px;
+        margin-top: -200px;
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition: var(--transition);
+        cursor: pointer;
+      }
+
+      .carousel-item:hover {
+        transform: translateY(-10px) scale(1.03);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+      }
+
+      .carousel-img {
+        width: 100%;
+        height: 70%;
+        object-fit: cover;
+      }
+
+      .carousel-content {
+        padding: 1.5rem;
+        background: white;
+        height: 30%;
+      }
+
+      .carousel-title {
+        font-size: 1.2rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .carousel-price {
+        color: var(--secondary);
+        font-weight: bold;
+        font-size: 1.3rem;
+      }
+
+      .carousel-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 50px;
+        height: 50px;
+        background: rgba(255, 255, 255, 0.7);
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        z-index: 10;
+        transition: var(--transition);
+        border: none;
+        font-size: 1.5rem;
+      }
+
+      .carousel-nav:hover {
+        background: var(--secondary);
+        color: white;
+      }
+
+      .carousel-prev {
+        left: 20px;
+      }
+
+      .carousel-next {
+        right: 20px;
+      }
+
+      /* Deals Section */
+      .deals-container {
+        background: var(--dark);
+        color: var(--light);
+        padding: 3rem;
+        border-radius: var(--radius);
+        max-width: 1200px;
+        margin: 0 auto;
+        text-align: center;
+      }
+
+      .deals-title {
+        font-size: 2rem;
+        margin-bottom: 1.5rem;
+        color: var(--secondary);
+      }
+
+      .countdown {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+      }
+
+      .countdown-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .countdown-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: rgba(212, 175, 55, 0.2);
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 0.5rem;
+      }
+
+      .countdown-label {
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .deals-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+      }
+
+      .deal-card {
+        background: white;
+        border-radius: var(--radius);
+        overflow: hidden;
+        transition: var(--transition);
+        box-shadow: var(--shadow);
+      }
+
+      .deal-card:hover {
+        transform: translateY(-10px);
+      }
+
+      .deal-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #e74c3c;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: bold;
+      }
+
+      .deal-img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+      }
+
+      .deal-content {
+        padding: 1.5rem;
+      }
+
+      .deal-title {
+        font-size: 1.2rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .deal-price {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      .deal-price-new {
+        color: var(--secondary);
+        font-weight: bold;
+        font-size: 1.3rem;
+      }
+
+      .deal-price-old {
+        text-decoration: line-through;
+        color: #777;
+      }
+
+      /* Footer */
+      footer {
+        background: var(--dark);
+        color: var(--light);
+        padding: 4rem 5% 2rem;
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        max-width: 1200px;
+        margin: 0 auto 3rem;
+      }
+
+      .footer-col h3 {
+        color: var(--secondary);
+        margin-bottom: 1.5rem;
+        font-size: 1.3rem;
+      }
+
+      .footer-links {
+        list-style: none;
+      }
+
+      .footer-links li {
+        margin-bottom: 0.8rem;
+      }
+
+      .footer-links a {
+        color: var(--light);
+        text-decoration: none;
+        transition: var(--transition);
+      }
+
+      .footer-links a:hover {
+        color: var(--secondary);
+        padding-left: 5px;
+      }
+
+      .footer-bottom {
+        text-align: center;
+        padding-top: 2rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      /* Modal Styles */
+      .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10000;
+        opacity: 0;
+        visibility: hidden;
+        transition: var(--transition);
+      }
+
+      .modal.active {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .modal-content {
+        background: white;
+        width: 90%;
+        max-width: 900px;
+        border-radius: var(--radius);
+        overflow: hidden;
+        position: relative;
+        transform: scale(0.8);
+        transition: var(--transition);
+      }
+
+      .modal.active .modal-content {
+        transform: scale(1);
+      }
+
+      .modal-close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: none;
+        border: none;
+        color: var(--primary);
+        font-size: 1.5rem;
+        cursor: pointer;
+        z-index: 10;
+      }
+
+      /* Mini Cart */
+      .mini-cart {
+        position: fixed;
+        top: 0;
+        right: -400px;
+        width: 350px;
+        height: 100vh;
+        background: white;
+        box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+        z-index: 1000;
+        transition: var(--transition);
+        padding: 2rem;
+        overflow-y: auto;
+      }
+
+      .mini-cart.active {
+        right: 0;
+      }
+
+      .mini-cart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--gray);
+      }
+
+      .mini-cart-title {
+        font-size: 1.5rem;
+      }
+
+      .mini-cart-close {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+      }
+
+      .mini-cart-item {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--gray);
+      }
+
+      .mini-cart-img {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: var(--radius);
+      }
+
+      .mini-cart-details {
+        flex: 1;
+      }
+
+      .mini-cart-name {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+      }
+
+      .mini-cart-price {
+        color: var(--secondary);
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+      }
+
+      .mini-cart-quantity {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .quantity-btn {
+        width: 25px;
+        height: 25px;
+        border: 1px solid var(--gray);
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+      }
+
+      .mini-cart-total {
+        display: flex;
+        justify-content: space-between;
+        margin: 1.5rem 0;
+        font-size: 1.2rem;
+        font-weight: bold;
+      }
+
+      /* Responsive Design */
+      @media (max-width: 992px) {
+        .hero-title {
+          font-size: 3rem;
+        }
+
+        .section {
+          padding: 4rem 5%;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .hero-title {
+          font-size: 2.5rem;
+        }
+
+        .hero-subtitle {
+          font-size: 1.2rem;
+        }
+
+        .nav-links {
+          display: none;
+        }
+
+        .carousel-container {
+          height: 400px;
+        }
+
+        .countdown {
+          gap: 0.8rem;
+        }
+
+        .countdown-value {
+          width: 60px;
+          height: 60px;
+          font-size: 1.8rem;
+        }
+      }
+
+      @media (max-width: 576px) {
+        .hero-title {
+          font-size: 2rem;
+        }
+
+        .section-title {
+          font-size: 2rem;
+        }
+
+        .countdown {
+          gap: 0.5rem;
+        }
+
+        .countdown-value {
+          width: 50px;
+          height: 50px;
+          font-size: 1.5rem;
+        }
+
+        .mini-cart {
+          width: 100%;
+          max-width: 350px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <header>
+      <a href="#" class="logo">CHRONOVERSE</a>
+      <nav class="nav-links">
+        <a href="#">Home</a>
+        <a href="#">Collection</a>
+        <a href="#">Brands</a>
+        <a href="#">Vintage</a>
+        <a href="#">About</a>
+        <a href="#">Contact</a>
+      </nav>
+      <div class="header-icons">
+        <button class="icon-btn" id="search-btn">
+          <i class="fas fa-search"></i>
+        </button>
+        <button class="icon-btn" id="user-btn">
+          <i class="fas fa-user"></i>
+        </button>
+        <button class="icon-btn" id="cart-btn">
+          <i class="fas fa-shopping-bag"></i>
+          <span class="cart-count">3</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <video class="hero-video" autoplay muted loop>
+        <source
+          src="https://assets.mixkit.co/videos/preview/mixkit-wristwatch-close-up-3347-large.mp4"
+          type="video/mp4"
+        />
+      </video>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <h1 class="hero-title" id="animated-title">Timeless Elegance</h1>
+        <p class="hero-subtitle">
+          Discover our exclusive collection of luxury timepieces crafted with
+          precision and passion. Each watch tells a unique story.
+        </p>
+        <button class="btn" id="shop-now">Shop Collection</button>
+      </div>
+    </section>
+
+    <!-- Featured Products Carousel -->
+    <section class="section">
+      <h2 class="section-title">Featured Timepieces</h2>
+      <div class="carousel-container">
+        <div class="carousel" id="carousel">
+          <!-- Carousel items will be generated by JavaScript -->
+        </div>
+        <button class="carousel-nav carousel-prev" id="carousel-prev">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+        <button class="carousel-nav carousel-next" id="carousel-next">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- Deals of the Day -->
+    <section class="section">
+      <div class="deals-container">
+        <h2 class="deals-title">Deals of the Day</h2>
+        <div class="countdown" id="countdown">
+          <div class="countdown-item">
+            <div class="countdown-value" id="hours">00</div>
+            <div class="countdown-label">Hours</div>
+          </div>
+          <div class="countdown-item">
+            <div class="countdown-value" id="minutes">00</div>
+            <div class="countdown-label">Minutes</div>
+          </div>
+          <div class="countdown-item">
+            <div class="countdown-value" id="seconds">00</div>
+            <div class="countdown-label">Seconds</div>
+          </div>
+        </div>
+        <div class="deals-grid" id="deals-grid">
+          <!-- Deals will be generated by JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Mini Cart -->
+    <div class="mini-cart" id="mini-cart">
+      <div class="mini-cart-header">
+        <h3 class="mini-cart-title">Your Cart</h3>
+        <button class="mini-cart-close" id="mini-cart-close">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="mini-cart-items" id="mini-cart-items">
+        <!-- Cart items will be added dynamically -->
+      </div>
+      <div class="mini-cart-total">
+        <span>Total:</span>
+        <span id="cart-total">$0.00</span>
+      </div>
+      <button class="btn" style="width: 100%">Proceed to Checkout</button>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3>CHRONOVERSE</h3>
+          <p>
+            Luxury timepieces for the discerning collector. Craftsmanship,
+            heritage, and innovation in every watch.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h3>Quick Links</h3>
+          <ul class="footer-links">
+            <li><a href="#">New Arrivals</a></li>
+            <li><a href="#">Best Sellers</a></li>
+            <li><a href="#">Vintage Collection</a></li>
+            <li><a href="#">Limited Editions</a></li>
+            <li><a href="#">Watch Care Guide</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Customer Service</h3>
+          <ul class="footer-links">
+            <li><a href="#">Contact Us</a></li>
+            <li><a href="#">Shipping Policy</a></li>
+            <li><a href="#">Returns & Exchanges</a></li>
+            <li><a href="#">Warranty</a></li>
+            <li><a href="#">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Newsletter</h3>
+          <p>Subscribe for exclusive offers and updates on new collections.</p>
+          <form>
+            <input
+              type="email"
+              placeholder="Your email address"
+              style="
+                padding: 10px;
+                width: 100%;
+                margin: 10px 0;
+                border: none;
+                border-radius: 4px;
+              "
+            />
+            <button class="btn" type="submit" style="width: 100%">
+              Subscribe
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>
+          &copy; 2023 ChronoVerse. All rights reserved. Luxury watches and
+          timepieces.
+        </p>
+      </div>
+    </footer>
+
+    <!-- Font Awesome for Icons -->
+    <script
+      src="https://kit.fontawesome.com/a076d05399.js"
+      crossorigin="anonymous"
+    ></script>
+
+    <!-- Main JavaScript -->
+    <script>
+      // Main application state
+      const state = {
+        cart: [],
+        currentUser: null,
+        products: [],
+        featuredProducts: [],
+        deals: [],
+        carouselPosition: 0,
+        carouselItems: 5,
+        countdownInterval: null,
+      };
+
+      // DOM Elements
+      const DOM = {
+        animatedTitle: document.getElementById("animated-title"),
+        shopNowBtn: document.getElementById("shop-now"),
+        carousel: document.getElementById("carousel"),
+        carouselPrev: document.getElementById("carousel-prev"),
+        carouselNext: document.getElementById("carousel-next"),
+        countdown: {
+          hours: document.getElementById("hours"),
+          minutes: document.getElementById("minutes"),
+          seconds: document.getElementById("seconds"),
+        },
+        dealsGrid: document.getElementById("deals-grid"),
+        miniCart: document.getElementById("mini-cart"),
+        miniCartClose: document.getElementById("mini-cart-close"),
+        miniCartItems: document.getElementById("mini-cart-items"),
+        cartTotal: document.getElementById("cart-total"),
+        cartBtn: document.getElementById("cart-btn"),
+      };
+
+      // Initialize the application
+      function init() {
+        // Load product data
+        loadProducts();
+
+        // Initialize animations
+        initAnimations();
+
+        // Initialize carousel
+        initCarousel();
+
+        // Initialize event listeners
+        initEventListeners();
+
+        // Start deals countdown
+        startCountdown();
+
+        // Initialize cart
+        updateCartUI();
+      }
+
+      // Load product data
+      function loadProducts() {
+        // In a real app, this would come from an API
+        state.products = [
+          {
+            id: 1,
+            name: "Heritage Automatic",
+            brand: "Rolex",
+            price: 8999.99,
+            discount: 0,
+            image:
+              "https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-4.0.3",
+            stock: 5,
+            material: "Stainless Steel",
+            movement: "Automatic",
+            strap: "Leather",
+            type: "Luxury",
+          },
+          {
+            id: 2,
+            name: "Diver Pro 300M",
+            brand: "Omega",
+            price: 4599.99,
+            discount: 0.15,
+            image:
+              "https://images.unsplash.com/photo-1542496658-e33a6d0d50f6?ixlib=rb-4.0.3",
+            stock: 3,
+            material: "Titanium",
+            movement: "Automatic",
+            strap: "Rubber",
+            type: "Diver",
+          },
+          {
+            id: 3,
+            name: "Classic Chronograph",
+            brand: "Tag Heuer",
+            price: 3499.99,
+            discount: 0.1,
+            image:
+              "https://images.unsplash.com/photo-1539874754764-5a96559165b0?ixlib=rb-4.0.3",
+            stock: 8,
+            material: "Stainless Steel",
+            movement: "Quartz",
+            strap: "Metal",
+            type: "Sport",
+          },
+          {
+            id: 4,
+            name: "Vintage Royal",
+            brand: "Patek Philippe",
+            price: 12500.0,
+            discount: 0.2,
+            image:
+              "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?ixlib=rb-4.0.3",
+            stock: 2,
+            material: "Gold",
+            movement: "Manual",
+            strap: "Leather",
+            type: "Vintage",
+          },
+          {
+            id: 5,
+            name: "Moonphase Master",
+            brand: "Jaeger-LeCoultre",
+            price: 7999.99,
+            discount: 0,
+            image:
+              "https://images.unsplash.com/photo-1612786143267-0a301e6c4556?ixlib=rb-4.0.3",
+            stock: 6,
+            material: "Rose Gold",
+            movement: "Automatic",
+            strap: "Leather",
+            type: "Dress",
+          },
+          {
+            id: 6,
+            name: "Pilot Chrono",
+            brand: "IWC",
+            price: 6599.99,
+            discount: 0.12,
+            image:
+              "https://images.unsplash.com/photo-1548169874-53e85f753f1e?ixlib=rb-4.0.3",
+            stock: 4,
+            material: "Ceramic",
+            movement: "Automatic",
+            strap: "Leather",
+            type: "Pilot",
+          },
+          {
+            id: 7,
+            name: "Skeleton Art",
+            brand: "Hublot",
+            price: 12999.99,
+            discount: 0.18,
+            image:
+              "https://images.unsplash.com/photo-1611595499638-6b6e99a3b675?ixlib=rb-4.0.3",
+            stock: 1,
+            material: "Titanium",
+            movement: "Automatic",
+            strap: "Rubber",
+            type: "Luxury",
+          },
+          {
+            id: 8,
+            name: "Submariner Date",
+            brand: "Rolex",
+            price: 10500.0,
+            discount: 0,
+            image:
+              "https://images.unsplash.com/photo-1611595499638-6b6e99a3b675?ixlib=rb-4.0.3",
+            stock: 7,
+            material: "Stainless Steel",
+            movement: "Automatic",
+            strap: "Metal",
+            type: "Diver",
+          },
+        ];
+
+        // Set featured products (first 5)
+        state.featuredProducts = state.products.slice(0, 5);
+
+        // Set deals (products with discount)
+        state.deals = state.products.filter((product) => product.discount > 0);
+      }
+
+      // Initialize animations
+      function initAnimations() {
+        // Animate hero title with GSAP
+        gsap.from(DOM.animatedTitle, {
+          duration: 1.5,
+          y: 50,
+          opacity: 0,
+          ease: "power3.out",
+        });
+
+        // Shop now button animation
+        DOM.shopNowBtn.addEventListener("click", () => {
+          const productsSection = document.querySelector(".section");
+          productsSection.scrollIntoView({ behavior: "smooth" });
+        });
+      }
+
+      // Initialize carousel
+      function initCarousel() {
+        // Clear carousel
+        DOM.carousel.innerHTML = "";
+
+        // Create carousel items
+        state.featuredProducts.forEach((product, index) => {
+          const angle = (index / state.featuredProducts.length) * Math.PI * 2;
+          const item = document.createElement("div");
+          item.className = "carousel-item";
+          item.innerHTML = `
+                    <img src="${product.image}" alt="${product.name}" class="carousel-img">
+                    <div class="carousel-content">
+                        <h4 class="carousel-title">${product.name}</h4>
+                        <div class="carousel-price">$${product.price.toFixed(2)}</div>
+                    </div>
+                `;
+
+          // Add click event to view product
+          item.addEventListener("click", () => {
+            viewProduct(product.id);
+          });
+
+          DOM.carousel.appendChild(item);
+        });
+
+        // Position carousel items
+        positionCarouselItems();
+      }
+
+      // Position carousel items in 3D circle
+      function positionCarouselItems() {
+        const items = DOM.carousel.querySelectorAll(".carousel-item");
+        const radius = Math.min(400, window.innerWidth / 2.5);
+
+        items.forEach((item, index) => {
+          const angle =
+            state.carouselPosition + (index / items.length) * Math.PI * 2;
+          const x = Math.sin(angle) * radius;
+          const z = Math.cos(angle) * radius;
+
+          item.style.transform = `translate3d(${x}px, 0, ${z}px) rotateY(${-angle}rad)`;
+          item.style.opacity = 1 - Math.abs(z) / (radius * 1.5);
+          item.style.zIndex = Math.round(1000 - Math.abs(z));
+        });
+      }
+
+      // Rotate carousel
+      function rotateCarousel(direction) {
+        const rotationAmount = (Math.PI * 2) / state.featuredProducts.length;
+        state.carouselPosition += direction * rotationAmount;
+        positionCarouselItems();
+      }
+
+      // View product details
+      function viewProduct(productId) {
+        const product = state.products.find((p) => p.id === productId);
+        if (!product) return;
+
+        // In a real app, this would open a product detail page
+        alert(
+          `Viewing product: ${product.name}\nPrice: $${product.price.toFixed(2)}`,
+        );
+      }
+
+      // Initialize event listeners
+      function initEventListeners() {
+        // Carousel navigation
+        DOM.carouselPrev.addEventListener("click", () => rotateCarousel(-1));
+        DOM.carouselNext.addEventListener("click", () => rotateCarousel(1));
+
+        // Mini cart toggle
+        DOM.cartBtn.addEventListener("click", () => {
+          DOM.miniCart.classList.toggle("active");
+        });
+
+        DOM.miniCartClose.addEventListener("click", () => {
+          DOM.miniCart.classList.remove("active");
+        });
+
+        // Add to cart buttons (delegated)
+        document.addEventListener("click", (e) => {
+          if (e.target.classList.contains("add-to-cart")) {
+            const productId = parseInt(e.target.dataset.id);
+            addToCart(productId);
+          }
+        });
+
+        // Swipe for carousel on mobile
+        let touchStartX = 0;
+        DOM.carousel.addEventListener("touchstart", (e) => {
+          touchStartX = e.touches[0].clientX;
+        });
+
+        DOM.carousel.addEventListener("touchend", (e) => {
+          const touchEndX = e.changedTouches[0].clientX;
+          const diff = touchStartX - touchEndX;
+
+          if (diff > 50) {
+            rotateCarousel(-1);
+          } else if (diff < -50) {
+            rotateCarousel(1);
+          }
+        });
+      }
+
+      // Start deals countdown
+      function startCountdown() {
+        // Set end time to 24 hours from now
+        const endTime = new Date();
+        endTime.setHours(endTime.getHours() + 24);
+
+        // Update countdown every second
+        state.countdownInterval = setInterval(() => {
+          const now = new Date();
+          const diff = endTime - now;
+
+          if (diff <= 0) {
+            clearInterval(state.countdownInterval);
+            DOM.countdown.hours.textContent = "00";
+            DOM.countdown.minutes.textContent = "00";
+            DOM.countdown.seconds.textContent = "00";
+            return;
+          }
+
+          const hours = Math.floor(diff / (1000 * 60 * 60));
+          const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+          const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+          DOM.countdown.hours.textContent = hours.toString().padStart(2, "0");
+          DOM.countdown.minutes.textContent = minutes
+            .toString()
+            .padStart(2, "0");
+          DOM.countdown.seconds.textContent = seconds
+            .toString()
+            .padStart(2, "0");
+        }, 1000);
+
+        // Render deals
+        renderDeals();
+      }
+
+      // Render deals of the day
+      function renderDeals() {
+        DOM.dealsGrid.innerHTML = "";
+
+        state.deals.forEach((product) => {
+          const discountPrice = product.price * (1 - product.discount);
+
+          const dealCard = document.createElement("div");
+          dealCard.className = "deal-card";
+          dealCard.innerHTML = `
+                    <div style="position: relative;">
+                        ${product.discount > 0 ? `<div class="deal-badge">SAVE ${(product.discount * 100).toFixed(0)}%</div>` : ""}
+                        <img src="${product.image}" alt="${product.name}" class="deal-img">
+                    </div>
+                    <div class="deal-content">
+                        <h4 class="deal-title">${product.name}</h4>
+                        <div class="deal-price">
+                            <span class="deal-price-new">$${discountPrice.toFixed(2)}</span>
+                            ${product.discount > 0 ? `<span class="deal-price-old">$${product.price.toFixed(2)}</span>` : ""}
+                        </div>
+                        <p style="color: ${product.stock < 3 ? "#e74c3c" : "#2ecc71"}; margin-bottom: 1rem;">
+                            ${product.stock < 3 ? `Only ${product.stock} left in stock!` : "In stock"}
+                        </p>
+                        <button class="btn add-to-cart" data-id="${product.id}">Add to Cart</button>
+                    </div>
+                `;
+
+          DOM.dealsGrid.appendChild(dealCard);
+        });
+      }
+
+      // Add product to cart
+      function addToCart(productId) {
+        const product = state.products.find((p) => p.id === productId);
+        if (!product) return;
+
+        // Check if product is already in cart
+        const existingItem = state.cart.find((item) => item.id === productId);
+
+        if (existingItem) {
+          existingItem.quantity++;
+        } else {
+          state.cart.push({
+            id: product.id,
+            name: product.name,
+            price: product.price * (1 - product.discount),
+            image: product.image,
+            quantity: 1,
+          });
+        }
+
+        // Update cart UI
+        updateCartUI();
+
+        // Show mini cart
+        DOM.miniCart.classList.add("active");
+
+        // Show notification
+        showNotification(`${product.name} added to cart!`);
+      }
+
+      // Update cart UI
+      function updateCartUI() {
+        // Update cart count
+        const cartCount = state.cart.reduce(
+          (total, item) => total + item.quantity,
+          0,
+        );
+        document.querySelector(".cart-count").textContent = cartCount;
+
+        // Update mini cart items
+        DOM.miniCartItems.innerHTML = "";
+
+        if (state.cart.length === 0) {
+          DOM.miniCartItems.innerHTML =
+            '<p style="text-align: center; padding: 2rem;">Your cart is empty</p>';
+          DOM.cartTotal.textContent = "$0.00";
+          return;
+        }
+
+        let total = 0;
+
+        state.cart.forEach((item) => {
+          const itemTotal = item.price * item.quantity;
+          total += itemTotal;
+
+          const cartItem = document.createElement("div");
+          cartItem.className = "mini-cart-item";
+          cartItem.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}" class="mini-cart-img">
+                    <div class="mini-cart-details">
+                        <div class="mini-cart-name">${item.name}</div>
+                        <div class="mini-cart-price">$${item.price.toFixed(2)}</div>
+                        <div class="mini-cart-quantity">
+                            <button class="quantity-btn minus" data-id="${item.id}">-</button>
+                            <span>${item.quantity}</span>
+                            <button class="quantity-btn plus" data-id="${item.id}">+</button>
+                        </div>
+                    </div>
+                `;
+
+          DOM.miniCartItems.appendChild(cartItem);
+        });
+
+        // Update cart total
+        DOM.cartTotal.textContent = `$${total.toFixed(2)}`;
+
+        // Add event listeners to quantity buttons
+        document.querySelectorAll(".quantity-btn.minus").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = parseInt(btn.dataset.id);
+            updateCartItem(id, -1);
+          });
+        });
+
+        document.querySelectorAll(".quantity-btn.plus").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = parseInt(btn.dataset.id);
+            updateCartItem(id, 1);
+          });
+        });
+      }
+
+      // Update cart item quantity
+      function updateCartItem(productId, change) {
+        const itemIndex = state.cart.findIndex((item) => item.id === productId);
+
+        if (itemIndex !== -1) {
+          state.cart[itemIndex].quantity += change;
+
+          // Remove item if quantity becomes 0
+          if (state.cart[itemIndex].quantity <= 0) {
+            state.cart.splice(itemIndex, 1);
+          }
+
+          updateCartUI();
+        }
+      }
+
+      // Show notification
+      function showNotification(message) {
+        // Create notification element
+        const notification = document.createElement("div");
+        notification.className = "notification";
+        notification.textContent = message;
+        notification.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: var(--secondary);
+                color: var(--primary);
+                padding: 15px 25px;
+                border-radius: 50px;
+                font-weight: bold;
+                box-shadow: var(--shadow);
+                z-index: 10000;
+                transform: translateY(100px);
+                opacity: 0;
+                transition: transform 0.3s, opacity 0.3s;
+            `;
+
+        document.body.appendChild(notification);
+
+        // Animate in
+        setTimeout(() => {
+          notification.style.transform = "translateY(0)";
+          notification.style.opacity = "1";
+        }, 10);
+
+        // Remove after delay
+        setTimeout(() => {
+          notification.style.transform = "translateY(100px)";
+          notification.style.opacity = "0";
+
+          // Remove from DOM after animation
+          setTimeout(() => {
+            document.body.removeChild(notification);
+          }, 300);
+        }, 3000);
+      }
+
+      // Initialize the app when DOM is loaded
+      document.addEventListener("DOMContentLoaded", init);
+    </script>
+  </body>
+</html>
